@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="KB.Master.CncApp/KB.Master.CncApp.csproj" />
+  <Project Path="KB.Master.Communication/KB.Master.Communication.csproj" />
+  <Project Path="KB.Master.Core/KB.Master.Core.csproj" />
+  <Project Path="KB.Master.Devices/KB.Master.Devices.csproj" />
+  <Project Path="KB.Master.Protocol/KB.Master.Protocol.csproj" />
+  <Project Path="KB.Master.Server/KB.Master.Server.csproj" />
+  <Project Path="KB.Master.Tests/KB.Master.Tests.csproj" />
+</Solution>

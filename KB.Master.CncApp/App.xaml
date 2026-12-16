@@ -1,0 +1,10 @@
+﻿<Application x:Class="KB.Master.CncApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="KbNavy" Color="#10243A" />
+        <SolidColorBrush x:Key="KbBlue" Color="#1D4E78" />
+        <SolidColorBrush x:Key="KbSurface" Color="#F3F6FA" />
+        <SolidColorBrush x:Key="KbText" Color="#172B3F" />
+    </Application.Resources>
+</Application>
