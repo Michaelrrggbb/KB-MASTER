@@ -9,15 +9,10 @@ public enum ControllerType
     /// <summary>
     /// Контроллер с поддержкой G-code.
     /// </summary>
-    GenericGCode,
+    Kp3sMarlin,
 
     /// <summary>
     /// Контроллер на базе ESP32 с нашей прошивкой KB CNC.
     /// </summary>
-    Esp32GCode,
-
-    /// <summary>
-    /// Программируемый контроллер PLC545.
-    /// </summary>
-    Plc545
+    Esp32GCode
 }

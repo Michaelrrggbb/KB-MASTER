@@ -8,3 +8,4 @@ packages/
 *.suo
 .env
 .env.*
+/KB.Master.CncApp/MainWindow.xaml

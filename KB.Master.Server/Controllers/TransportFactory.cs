@@ -21,14 +21,7 @@ public sealed class TransportFactory : ITransportFactory
                 $"Транспорт {configuration.Transport} пока не реализован.");
         }
 
-        // PLC545 не должен случайно подключаться
-        // через G-code-сессию.
-        if (configuration.Controller == ControllerType.Plc545)
-        {
-            throw new NotSupportedException(
-                "PLC545 требует отдельного протокола управления.");
-        }
-
+        
         var transport = new SerialTransport();
 
         try

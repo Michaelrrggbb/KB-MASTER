@@ -9,7 +9,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using Microsoft.Win32;
 using System.Globalization;
-
+using System.Windows.Controls;
 namespace KB.Master.CncApp;
 
 /// <summary>
@@ -489,25 +489,46 @@ public partial class MainWindow : Window
         try
         {
             DeviceRow[] rows = await Task.Run(() =>
-                _configurationStore.GetAll()
-                    .OrderBy(configuration => configuration.DeviceId)
+            {
+                var saved = _configurationStore.GetAll()
+                    .OrderBy(c => c.DeviceId)
                     .Select(CreateRow)
-                    .ToArray());
+                    .ToList();
+
+                var knownPorts = saved
+                    .Select(r => r.Address)
+                    .Where(a => !string.IsNullOrWhiteSpace(a))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var port in SerialPortScanner.GetAvailablePorts())
+                {
+                    if (knownPorts.Contains(port)) continue;
+                    saved.Add(new DeviceRow(
+                        $"PORT:{port}",
+                        $"COM-порт {port} (не настроен)",
+                        "-",
+                        port,
+                        "Not configured",
+                        false));
+                }
+
+                return saved.ToArray();
+            });
 
             Devices.Clear();
-            foreach (DeviceRow row in rows)
-            {
-                Devices.Add(row);
-            }
+            foreach (var row in rows) Devices.Add(row);
 
-            int connected = rows.Count(row => row.IsConnected);
+            int connected = rows.Count(r => r.IsConnected);
             TotalDevicesText.Text = rows.Length.ToString();
             ConnectedDevicesText.Text = connected.ToString();
             DisconnectedDevicesText.Text = (rows.Length - connected).ToString();
+
+            if (rows.Length == 0)
+                StatusText.Text = "Станков не найдено. Нажмите «Добавить станок».";
         }
-        catch (Exception exception)
+        catch (Exception ex)
         {
-            StatusText.Text = $"Не удалось обновить список: {exception.Message}";
+            StatusText.Text = $"Не удалось обновить список: {ex.Message}";
         }
     }
 
@@ -528,6 +549,66 @@ public partial class MainWindow : Window
             configuration.ConnectionAddress,
             state,
             connected);
+    }
+    private void Nav_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string tag) return;
+
+        // Подсветка активного пункта.
+        foreach (Button nav in FindNavButtons())
+        {
+            bool active = ReferenceEquals(nav, button);
+            nav.Background = active
+                ? (System.Windows.Media.Brush)FindResource("KbBlue")
+                : System.Windows.Media.Brushes.Transparent;
+            nav.Foreground = active
+                ? System.Windows.Media.Brushes.White
+                : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFrom("#B7C7D6")!;
+            nav.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
+        }
+
+        if (tag == "Overview")
+        {
+            ViewOverview.Visibility = Visibility.Visible;
+            ViewPlaceholder.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        ViewOverview.Visibility = Visibility.Collapsed;
+        ViewPlaceholder.Visibility = Visibility.Visible;
+        PlaceholderTitle.Text = tag switch
+        {
+            "Jobs" => "Задания ЧПУ",
+            "Programs" => "Программы",
+            "Events" => "Журнал событий",
+            "Settings" => "Настройки",
+            _ => tag
+        };
+    }
+
+    private IEnumerable<Button> FindNavButtons()
+    {
+        // Кнопки лежат в левой панели; ищем по тегам.
+        foreach (string tag in new[] { "Overview", "Jobs", "Programs", "Events", "Settings" })
+        {
+            if (FindName("Nav" + tag) is Button b) yield return b;
+        }
+        // Для остальных кнопок без x:Name — ищем по дереву.
+        foreach (var b in FindVisualChildren<Button>(this))
+        {
+            if (b.Tag is string s && new[] { "Overview", "Jobs", "Programs", "Events", "Settings" }.Contains(s))
+                yield return b;
+        }
+    }
+
+    private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is T t) yield return t;
+            foreach (var sub in FindVisualChildren<T>(child)) yield return sub;
+        }
     }
 
     public sealed record DeviceRow(
